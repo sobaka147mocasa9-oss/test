@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Интерактивный тест по теме «Методы вычисления неопределённого интеграла»" />
+  <title>Тест: Неопределённый интеграл</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #182033;
+      --muted: #667085;
+      --primary: #315efb;
+      --primary-dark: #2348c8;
+      --line: #dfe6f1;
+      --success: #18864b;
+      --success-bg: #e9f8ef;
+      --danger: #c83349;
+      --danger-bg: #fff0f2;
+      --warning: #a86700;
+      --shadow: 0 18px 45px rgba(32, 56, 117, 0.10);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(49, 94, 251, 0.14), transparent 34%),
+        radial-gradient(circle at top right, rgba(88, 204, 177, 0.13), transparent 28%),
+        var(--bg);
+      line-height: 1.55;
+    }
+
+    .page {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 70px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 38px;
+      border-radius: 30px;
+      color: #fff;
+      background: linear-gradient(135deg, #2449cc 0%, #315efb 55%, #6d7cff 100%);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero::after {
+      content: "∫";
+      position: absolute;
+      right: 24px;
+      top: -42px;
+      font-size: 210px;
+      font-family: Georgia, serif;
+      line-height: 1;
+      opacity: 0.12;
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    h1 {
+      max-width: 690px;
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      max-width: 690px;
+      margin: 0;
+      font-size: 17px;
+      color: rgba(255,255,255,0.88);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .meta span {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.14);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .progress-card {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(223,230,241,0.9);
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(32, 56, 117, 0.08);
+    }
+
+    .progress-wrap {
+      min-width: 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7ecf5;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #315efb, #7a6cff);
+      transition: width 0.25s ease;
+    }
+
+    .progress-count {
+      min-width: 88px;
+      text-align: right;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .question {
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(32,56,117,0.06);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question:focus-within {
+      border-color: rgba(49,94,251,0.48);
+      box-shadow: 0 14px 34px rgba(49,94,251,0.12);
+      transform: translateY(-1px);
+    }
+
+    .question-number {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin-right: 10px;
+      border-radius: 10px;
+      background: #edf1ff;
+      color: var(--primary);
+      font-weight: 900;
+      vertical-align: middle;
+    }
+
+    .question h2 {
+      display: inline;
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .answers {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .answer {
+      position: relative;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      cursor: pointer;
+      background: #fbfcfe;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .answer:hover {
+      border-color: #aebdf6;
+      background: #f5f7ff;
+      transform: translateY(-1px);
+    }
+
+    .answer input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .answer span {
+      font-size: 16px;
+    }
+
+    .answer.selected {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .question.correct {
+      border-color: rgba(24,134,75,0.45);
+    }
+
+    .question.incorrect {
+      border-color: rgba(200,51,73,0.45);
+    }
+
+    .answer.correct-answer {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .answer.wrong-answer {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .feedback.bad {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      padding-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 10px 22px rgba(49,94,251,0.25);
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .secondary-btn {
+      color: var(--text);
+      background: #e9edf5;
+    }
+
+    .result {
+      display: none;
+      margin-top: 26px;
+      padding: 28px;
+      text-align: center;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .result.show {
+      display: block;
+      animation: appear 0.35s ease;
+    }
+
+    .score-circle {
+      display: grid;
+      place-items: center;
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) var(--score-angle, 0deg), #e8edf6 0deg);
+      position: relative;
+    }
+
+    .score-circle::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .score-text {
+      position: relative;
+      z-index: 1;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .result h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .result p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .notice {
+      display: none;
+      margin: 14px 0 0;
+      color: var(--warning);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .formula {
+      font-family: "Cambria Math", Georgia, serif;
+      white-space: nowrap;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 980px);
+        padding-top: 18px;
+      }
+
+      .hero {
+        padding: 26px 22px;
+        border-radius: 22px;
+      }
+
+      .hero::after {
+        font-size: 150px;
+        right: 2px;
+      }
+
+      .question {
+        padding: 19px;
+        border-radius: 18px;
+      }
+
+      .question h2 {
+        font-size: 18px;
+      }
+
+      .progress-card {
+        top: 6px;
+      }
+
+      .progress-count {
+        min-width: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Учебный тест • 10 вопросов</div>
+      <h1>Методы вычисления неопределённого интеграла</h1>
+      <p>Выберите один вариант ответа в каждом вопросе. После проверки сайт покажет результат и правильные ответы.</p>
+      <div class="meta">
+        <span>4 варианта ответа</span>
+        <span>1 правильный ответ</span>
+        <span>Результат сразу</span>
+      </div>
+    </section>
+
+    <section class="progress-card" aria-label="Прогресс теста">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Прогресс</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+      <div class="progress-count" id="progressCount">0 из 10</div>
+    </section>
+
+    <form id="quizForm" novalidate>
+      <article class="question" data-correct="b">
+        <div>
+          <span class="question-number">1</span>
+          <h2>Что называется неопределённым интегралом?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q1" value="a"><span>Производная функции</span></label>
+          <label class="answer"><input type="radio" name="q1" value="b"><span>Множество всех первообразных функции</span></label>
+          <label class="answer"><input type="radio" name="q1" value="c"><span>Площадь фигуры</span></label>
+          <label class="answer"><input type="radio" name="q1" value="d"><span>Значение функции в точке</span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="c">
+        <div>
+          <span class="question-number">2</span>
+          <h2>Почему в ответе неопределённого интеграла записывают <span class="formula">+ C</span>?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q2" value="a"><span>Чтобы обозначить переменную</span></label>
+          <label class="answer"><input type="radio" name="q2" value="b"><span>Чтобы увеличить точность ответа</span></label>
+          <label class="answer"><input type="radio" name="q2" value="c"><span>Потому что первообразные могут отличаться на постоянное число</span></label>
+          <label class="answer"><input type="radio" name="q2" value="d"><span>Потому что интеграл всегда положительный</span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="b">
+        <div>
+          <span class="question-number">3</span>
+          <h2>Чему равен интеграл <span class="formula">∫ 2x dx</span>?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q3" value="a"><span><span class="formula">2x² + C</span></span></label>
+          <label class="answer"><input type="radio" name="q3" value="b"><span><span class="formula">x² + C</span></span></label>
+          <label class="answer"><input type="radio" name="q3" value="c"><span><span class="formula">2 + C</span></span></label>
+          <label class="answer"><input type="radio" name="q3" value="d"><span><span class="formula">x + C</span></span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="a">
+        <div>
+          <span class="question-number">4</span>
+          <h2>Когда применяется непосредственное интегрирование?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q4" value="a"><span>Когда выражение можно сразу свести к табличному интегралу</span></label>
+          <label class="answer"><input type="radio" name="q4" value="b"><span>Только когда под интегралом находится дробь</span></label>
+          <label class="answer"><input type="radio" name="q4" value="c"><span>Когда нужно найти производную</span></label>
+          <label class="answer"><input type="radio" name="q4" value="d"><span>Только для тригонометрических функций</span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="b">
+        <div>
+          <span class="question-number">5</span>
+          <h2>Какой метод лучше использовать для <span class="formula">∫ 2x·cos(x²) dx</span>?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q5" value="a"><span>Интегрирование по частям</span></label>
+          <label class="answer"><input type="radio" name="q5" value="b"><span>Замена переменной</span></label>
+          <label class="answer"><input type="radio" name="q5" value="c"><span>Графический метод</span></label>
+          <label class="answer"><input type="radio" name="q5" value="d"><span>Метод подбора коэффициентов</span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="a">
+        <div>
+          <span class="question-number">6</span>
+          <h2>Какая формула используется при интегрировании по частям?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q6" value="a"><span><span class="formula">∫u dv = uv − ∫v du</span></span></label>
+          <label class="answer"><input type="radio" name="q6" value="b"><span><span class="formula">∫u dv = u + v</span></span></label>
+          <label class="answer"><input type="radio" name="q6" value="c"><span><span class="formula">∫u dv = uv + ∫u du</span></span></label>
+          <label class="answer"><input type="radio" name="q6" value="d"><span><span class="formula">∫u dv = u / v</span></span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="a">
+        <div>
+          <span class="question-number">7</span>
+          <h2>Для какого интеграла удобно применять интегрирование по частям?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q7" value="a"><span><span class="formula">∫x·eˣ dx</span></span></label>
+          <label class="answer"><input type="radio" name="q7" value="b"><span><span class="formula">∫5 dx</span></span></label>
+          <label class="answer"><input type="radio" name="q7" value="c"><span><span class="formula">∫x² dx</span></span></label>
+          <label class="answer"><input type="radio" name="q7" value="d"><span><span class="formula">∫cos x dx</span></span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="c">
+        <div>
+          <span class="question-number">8</span>
+          <h2>Что следует сделать с выражением <span class="formula">(x² + 2x + 1) / x</span> перед интегрированием?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q8" value="a"><span>Возвести его в квадрат</span></label>
+          <label class="answer"><input type="radio" name="q8" value="b"><span>Заменить <span class="formula">x</span> числом</span></label>
+          <label class="answer"><input type="radio" name="q8" value="c"><span>Разделить каждый член числителя на <span class="formula">x</span></span></label>
+          <label class="answer"><input type="radio" name="q8" value="d"><span>Найти его производную</span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="b">
+        <div>
+          <span class="question-number">9</span>
+          <h2>Как проверить найденный неопределённый интеграл?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q9" value="a"><span>Подставить вместо <span class="formula">x</span> ноль</span></label>
+          <label class="answer"><input type="radio" name="q9" value="b"><span>Продифференцировать найденную первообразную</span></label>
+          <label class="answer"><input type="radio" name="q9" value="c"><span>Умножить ответ на два</span></label>
+          <label class="answer"><input type="radio" name="q9" value="d"><span>Убрать постоянную <span class="formula">C</span></span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <article class="question" data-correct="c">
+        <div>
+          <span class="question-number">10</span>
+          <h2>Где интегралы могут применяться в программировании?</h2>
+        </div>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="q10" value="a"><span>Только при создании текстовых документов</span></label>
+          <label class="answer"><input type="radio" name="q10" value="b"><span>Только при разработке сайтов</span></label>
+          <label class="answer"><input type="radio" name="q10" value="c"><span>В геймдеве, машинном обучении, обработке сигналов и численных методах</span></label>
+          <label class="answer"><input type="radio" name="q10" value="d"><span>Только при работе с базами данных</span></label>
+        </div>
+        <div class="feedback"></div>
+      </article>
+
+      <div class="actions">
+        <button class="primary-btn" type="submit">Проверить ответы</button>
+        <button class="secondary-btn" type="button" id="resetBtn">Пройти заново</button>
+      </div>
+      <p class="notice" id="notice">Ответьте на все вопросы перед проверкой.</p>
+    </form>
+
+    <section class="result" id="result" aria-live="polite">
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-text" id="scoreText">0/10</div>
+      </div>
+      <h2 id="resultTitle">Результат</h2>
+      <p id="resultMessage"></p>
+    </section>
+
+    <footer>
+      Тест по теме «Методы вычисления неопределённого интеграла»
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("quizForm");
+    const questions = [...document.querySelectorAll(".question")];
+    const progressBar = document.getElementById("progressBar");
+    const progressCount = document.getElementById("progressCount");
+    const progressPercent = document.getElementById("progressPercent");
+    const notice = document.getElementById("notice");
+    const result = document.getElementById("result");
+    const scoreText = document.getElementById("scoreText");
+    const scoreCircle = document.getElementById("scoreCircle");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultMessage = document.getElementById("resultMessage");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function updateProgress() {
+      const answered = questions.filter(q => q.querySelector("input:checked")).length;
+      const percent = Math.round((answered / questions.length) * 100);
+      progressBar.style.width = `${percent}%`;
+      progressCount.textContent = `${answered} из ${questions.length}`;
+      progressPercent.textContent = `${percent}%`;
+    }
+
+    document.querySelectorAll('input[type="radio"]').forEach(input => {
+      input.addEventListener("change", () => {
+        const answers = input.closest(".answers").querySelectorAll(".answer");
+        answers.forEach(label => label.classList.remove("selected"));
+        input.closest(".answer").classList.add("selected");
+        notice.classList.remove("show");
+        updateProgress();
+      });
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const unanswered = questions.filter(q => !q.querySelector("input:checked"));
+      if (unanswered.length > 0) {
+        notice.classList.add("show");
+        unanswered[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      let score = 0;
+
+      questions.forEach(question => {
+        const correct = question.dataset.correct;
+        const selected = question.querySelector("input:checked");
+        const feedback = question.querySelector(".feedback");
+        const correctLabel = question.querySelector(`input[value="${correct}"]`).closest(".answer");
+
+        question.classList.remove("correct", "incorrect");
+        question.querySelectorAll(".answer").forEach(label => {
+          label.classList.remove("correct-answer", "wrong-answer");
+        });
+
+        correctLabel.classList.add("correct-answer");
+
+        if (selected.value === correct) {
+          score++;
+          question.classList.add("correct");
+          feedback.textContent = "Верно!";
+          feedback.className = "feedback show ok";
+        } else {
+          question.classList.add("incorrect");
+          selected.closest(".answer").classList.add("wrong-answer");
+          feedback.textContent = "Неверно. Правильный ответ отмечен зелёным.";
+          feedback.className = "feedback show bad";
+        }
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreText.textContent = `${score}/${questions.length}`;
+      scoreCircle.style.setProperty("--score-angle", `${percent * 3.6}deg`);
+
+      if (score === 10) {
+        resultTitle.textContent = "Отличный результат!";
+        resultMessage.textContent = "Все ответы верные. Тема усвоена отлично.";
+      } else if (score >= 8) {
+        resultTitle.textContent = "Очень хорошо!";
+        resultMessage.textContent = "Вы хорошо понимаете основные методы интегрирования.";
+      } else if (score >= 6) {
+        resultTitle.textContent = "Хороший результат";
+        resultMessage.textContent = "Основы понятны, но некоторые методы стоит повторить.";
+      } else {
+        resultTitle.textContent = "Стоит повторить тему";
+        resultMessage.textContent = "Просмотрите правильные ответы и попробуйте пройти тест ещё раз.";
+      }
+
+      result.classList.add("show");
+      result.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+
+      questions.forEach(question => {
+        question.classList.remove("correct", "incorrect");
+        question.querySelectorAll(".answer").forEach(label => {
+          label.classList.remove("selected", "correct-answer", "wrong-answer");
+        });
+
+        const feedback = question.querySelector(".feedback");
+        feedback.className = "feedback";
+        feedback.textContent = "";
+      });
+
+      result.classList.remove("show");
+      notice.classList.remove("show");
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
